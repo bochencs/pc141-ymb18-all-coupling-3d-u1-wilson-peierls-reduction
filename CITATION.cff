@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this formalization or string-tension certificate, please cite it as below."
+title: "Sharpening the All-Coupling 3D U(1) Wilson String-Tension Bound and Closing the Section-5 Peierls Multiplier to m = 3/2 (K* = 14.60)"
+type: software
+authors:
+  - family-names: Chen
+    given-names: Bo
+    affiliation: University of Hong Kong
+date-released: "2026-12-25"
+keywords:
+  - lattice gauge theory
+  - 3D U(1) Wilson action
+  - quark confinement
+  - string tension
+  - Peierls contour argument
+  - Lean 4 formal verification
+references:
+  - type: article
+    title: "Area law for three-dimensional U(1) lattice gauge theory with the Wilson action at every coupling"
+    authors:
+      - family-names: Tomar
+        given-names: Tejasvi Singh
+    year: 2026
+    identifiers:
+      - type: other
+        value: "arXiv:2611.38488v1"

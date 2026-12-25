@@ -1,0 +1,371 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage[hidelinks,pdfauthor={Bo Chen},pdftitle={Sharpening the All-Coupling 3D U(1) Wilson String-Tension Bound and Closing the Section-5 Peierls Multiplier to m = 3/2 (K* = 14.60)},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{Sharpening the All-Coupling 3D $U(1)$ Wilson String-Tension Bound and Closing the Section-5 Peierls Multiplier to $m = 3/2$ ($K_* = 14.60$)}
+\author{Bo Chen \\ \small University of Hong Kong}
+\date{}
+
+\begin{document}
+\emergencystretch=2em
+\maketitle
+
+\begin{abstract}
+Compact three-dimensional $U(1)$ lattice gauge theory on $\Z^3$ with the pure Wilson action $S_\Lambda(\theta) = -\beta \sum_{p \in \Lambda_2} \cos \theta_p$ confines static charges at every coupling $\beta > 0$. Recently, Tomar (\texttt{arXiv:2611.38488v1}) proved an unconditional all-coupling area law together with an explicit weak-coupling string-tension lower bound scaling as $(K\beta)^{-1/2}\exp(-2.49436\,K\beta)$ for every $K > K_* = 377.38$. Across that proof, the condition $K > K_*$ enters exclusively through the Section-5 Peierls contour decay lemma, where multiplying the coarse root volume $V \asymp \tilde{m}^{-3}$ by the coarse step degree $(2r' + 1)^3 \asymp \tilde{m}^{-3}$ against a half-power mark rate $q_m \propto \delta^{1/2}$ produces a spatial Debye multiplier $m = 6$ ($6\pi^2 v_{\mathrm{Cb}}(0) < 14.9662$). Here we reduce this Section-5 Peierls multiplier in two self-contained steps from $m = 6$ down to the physical three-dimensional Debye-volume percolation value $m = 3/2$. First, choosing the animal generating weight $x = 1/(2\max(2V, ed))$ instead of $1/(8eVd)$ decouples root volume from step degree while preserving the root prefactor $2^{|I|}$, reducing $m = 6 \to 3$ and $K_* : 377.38 \to 53.76$. Second, proving that the 3D coarse-to-fine cubical face incidence map has fiber multiplicity $\mu_{\max} \le 2$ and coarse overlap $\ell^\infty$-distance $r_{\mathrm{ov}} = 1 \le r'$ allows direct projection of coarse $r'$-components onto pairwise disjoint connected fine-plaquette witness sets $F_P \subseteq D$ of size $|F_P| \ge |P|/2$ with exact Bernoulli rate $\delta^1$. This reduces $m = 3 \to 3/2$ ($\frac{3}{2}\pi^2 v_{\mathrm{Cb}}(0) < 3.7416$) and lowers $K_*$ to $14.60$ ($377.38 / 14.60 = 18869 / 730 > 25.8479$). Consequently, the explicit weak-coupling string-tension lower bound improves by a factor exceeding $5\exp(904.9039\,\beta)$ for every $\beta > 0$, and the Section-5 intermediate-coupling binding scale $\tau_{\mathrm{bind}}$ drops by more than $261\times$ ($> 1514\times$ at fixed $K = 378$). All theorems are machine-checked in Lean~4.35.0 with Mathlib~\texttt{v4.35.0} and cross-checked by an exact rational standard-library Python certificate suite.
+\end{abstract}
+
+\section{Introduction and Statement of Results}
+
+Let $\Lambda \subset \Z^3$ be a finite lattice box with oriented bond set $\Lambda_1$ and plaquette set $\Lambda_2$ under free boundary conditions. The compact three-dimensional $U(1)$ lattice gauge theory with the pure Wilson action at bare coupling $\beta > 0$ is defined by the expectation
+\begin{equation}\label{eq:wilson-exp}
+  \langle F \rangle^W_{\Lambda, \beta}
+  := \frac{\int_{(\R/2\pi\Z)^{\Lambda_1}} F(\theta) \prod_{p \in \Lambda_2} \exp(\beta \cos \theta_p)\,d\theta}
+          {\int_{(\R/2\pi\Z)^{\Lambda_1}} \prod_{p \in \Lambda_2} \exp(\beta \cos \theta_p)\,d\theta},
+\end{equation}
+where $\theta_p = (d\theta)_p$ is the oriented boundary holonomy around plaquette $p$. Polyakov~\cite{Polyakov1975,Polyakov1977} predicted linear confinement at every coupling $\beta > 0$ via dual monopole screening, and G\"opfert and Mack~\cite{GopfertMack1982} proved an area law at sufficiently large $\beta$ for the Villain action and modified Villain models. Extending rigorous confinement to the unmodified Wilson weight $e^{\beta \cos\theta}$ at every $\beta > 0$ remained open because $e^{\beta \cos\theta}$ is not a Villain mixture with bounded couplings~\cite[Appendix~E]{Tomar2026}.
+
+Recently, Tomar~\cite{Tomar2026,TomarLean2026} (see also Physics Commons Issue~\texttt{\#4338}~\cite{PhysicsCommonsB18}) proved an unconditional area law for~\eqref{eq:wilson-exp} at every $\beta > 0$. The starting point of~\cite{Tomar2026} is an integral representation of the single-plaquette Wilson weight at Villain scale $\tau = K\beta$ ($K > e/2$) as a nonnegative mixture of Villain weights on $(0, \tau]$ plus a constant removed-plaquette defect term $\delta(K, \beta) \in [0, 1)$:
+\begin{equation}\label{eq:villain-split}
+  \frac{e^{\beta \cos\theta}}{I_0(\beta)}
+  = \int_{(0, \tau]} \frac{\tilde{v}_t(\theta)}{\tilde{v}_t(0)}\,\omega(dt) + \delta(K, \beta),
+  \qquad \tau = K\beta.
+\end{equation}
+Expanding across $\Lambda_2$ and applying Ginibre's inequality~\cite{Ginibre1970,FrohlichPark1978} bounds any rectangular Wilson loop $\langle \cos \theta_C \rangle^W_{\Lambda, \beta}$ by a product $\mathrm{Bernoulli}(\delta)$ expectation over defect plaquette sets $D \subseteq \Lambda_2$ of a perforated Villain expectation. Combining a regularized min-cut contour expansion across defect clusters~\cite[Section~5]{Tomar2026} with a G\"opfert--Mack normal-form expansion on perforated complexes yields:
+\begin{enumerate}
+  \item \emph{All-coupling area law}: an absolute constant $c > 0$ such that for every $\beta > 0$ there exist $\sigma(\beta) > 0$ and $R_1(\beta) \in \N$ with $\langle \cos\theta_C \rangle^W_{\Lambda,\beta} \le \exp(-\sigma(\beta) R T + c(R + T))$ for every coordinate-plane rectangle $C$ of sides $R, T \ge R_1(\beta)$ and every finite box $\Lambda \supseteq C$.
+  \item \emph{Explicit weak-coupling string tension}: for every $K > K_*$ with $K_* = 377.38$, there exists $\beta_0(K) > 0$ such that for all $\beta \ge \beta_0(K)$,
+  \begin{equation}\label{eq:sigma-explicit}
+    \sigma(\beta) \ge \sigma_{\mathrm{explicit}}(K, \beta)
+    := 1.35 \times 10^{-4}\, c_g c_L (K\beta)^{-1/2} \exp(-2.49436\, K\beta),
+  \end{equation}
+  where $(c_g, c_L) = (1/4,\, 1.6 \times 10^{-19})$, while for $0 < \beta < \beta_0(K)$ the area law holds at $(\sigma(\beta_0(K)), R_1(\beta_0(K)))$ by Ginibre monotonicity.
+\end{enumerate}
+
+\subsection{The Section-5 Peierls Bottleneck (\texorpdfstring{$m = 6$, $K_* = 377.38$}{m = 6, K* = 377.38})}
+
+As documented in the interface specification of~\cite{TomarLean2026} (\texttt{U1/Interfaces.lean}) and examined in Physics Commons Issue~\texttt{\#7343}~\cite{PhysicsCommonsB18}, the threshold $K > K_*$ enters the entire proof of~\cite{Tomar2026} \emph{solely} through the Section-5 Peierls decay lemma (\cite[Lemma~5.12]{Tomar2026}). Let $v_{\mathrm{Cb}}(0) \approx 0.25273101$ denote the 3D cubic lattice Coulomb potential at the origin~\cite{Watson1939,GlasserZucker1977}. At Villain coupling $\tau = K\beta$, the screened mass $\tilde{m}(\tau)$ satisfies $\tilde{m}(\tau) \ge m_D(\tau)/2$, where the Debye mass is
+\begin{equation}\label{eq:debye-mass}
+  m_D(\tau) = \sqrt{8\pi^2 \tau}\,\exp\bigl(-\pi^2 v_{\mathrm{Cb}}(0)\,\tau\bigr),
+  \qquad \pi^2 v_{\mathrm{Cb}}(0) = 2.4943550873\ldots < 2.49436.
+\end{equation}
+In Section~5 of~\cite{Tomar2026}, fine defect sets $D \subseteq \Lambda_2$ mark coarse cells $\mathbb{M}(D)$ of coarse side $L_c \asymp \tilde{m}^{-1}$, which are grouped into $r'$-connected components $P \in \mathrm{parts}(\mathbb{M}(D), r')$ at coarse radius $r' = 2 R_* + 2 = \tilde{O}(\tilde{m}^{-1})$ meeting root neighborhoods $N_\rho$ of volume $V = (2 R' + 4 L_c + 1)^3 = \tilde{O}(\tilde{m}^{-3})$. The baseline Peierls bound (\texttt{peierls\_parts} in~\cite{TomarLean2026}) obtains the rate
+\begin{equation}\label{eq:eps-tomar}
+  \varepsilon_{\mathrm{Tomar}}
+  = 8 e V (2r' + 1)^3 q_m,
+  \qquad q_m = 3(\bar{r}_0 + 1)^3 \delta^{1/2}.
+\end{equation}
+Because $V \asymp \tilde{m}^{-3}$ and $(2r' + 1)^3 \asymp \tilde{m}^{-3}$ are multiplied together and $q_m$ extracts only $\delta^{1/2}$, one has $\varepsilon_{\mathrm{Tomar}} = \tilde{O}(\tilde{m}^{-6}\delta^{1/2})$. Driving $\varepsilon_{\mathrm{Tomar}} \to 0$ as $\beta \to \infty$ forces the saddle-point exponent $(c_\delta^{\mathrm{sp}}(K) - (4 a_*(K))^{-1})/(2K)$ to exceed $6\pi^2 v_{\mathrm{Cb}}(0) < 14.9662$, yielding $K_* = 377.38$ ($K_*^{\mathrm{root}} \approx 377.3635$). Issue~\texttt{\#7343}~\cite{PhysicsCommonsB18} established an independent strong-coupling polymer threshold $\beta_{\mathrm{sc}} = 0.0424$ and identified reducing the Section-5 multiplier $m = 6$ toward the physical 3D Debye-volume threshold $\delta \tilde{m}^{-3} \ll 1$ ($m = 3/2$) and formalizing the resulting improvement in Lean~4 as open problems.
+
+\subsection{Summary of Main Theorems}
+
+We resolve this Section-5 Peierls multiplier problem completely:
+\begin{enumerate}
+  \item \textbf{Root-step decoupling ($m = 6 \to 3$, Theorem~\ref{thm:peierls-max}):} Choosing the animal generating weight $x = 1/(2\max(2V, ed))$ instead of $1/(8eVd)$ replaces $8eVdq$ by $\varepsilon_{\max} = 2\max(2V, ed)q \le \frac{1}{2}\varepsilon_{\mathrm{Tomar}}$ while keeping the exact prefactor $2^{|I|}$. This lowers the Debye threshold to $3\pi^2 v_{\mathrm{Cb}}(0) < 7.4831$ and lowers $K_*$ from $377.38$ to $53.76$ ($K_*^{\mathrm{root}} \in [53.7562, 53.7565]$).
+  \item \textbf{Direct fine-plaquette witness projection ($m = 3 \to 3/2$, Theorem~\ref{thm:peierls-plaq}):} Every fine plaquette in $\Z^3$ bounds at most two fine 3-cubes, giving coarse face multiplicity $\mu_{\max} \le 2$ and coarse overlap distance $r_{\mathrm{ov}} = 1$. Whenever $r' \ge 1$ ($r' = 2R_* + 2 \ge 2$), projecting each coarse $r'$-component $P$ to chosen witness defect plaquettes $F_P \subseteq D$ yields pairwise disjoint connected sets on a fine-plaquette graph of degree at most $2 F_{\max}(2r' + 1)^3$ ($F_{\max} = 24$ at $r_0 = 1$) with $|P| \le 2|F_P|$ and exact Bernoulli rate $\delta^1$. Applying Theorem~\ref{thm:peierls-max} at threshold $u_0/2$ yields the drop-in rate
+  \begin{equation}\label{eq:eps-sharp}
+    \varepsilon_{\mathrm{sharp}}
+    = \sqrt{4 F_{\max} \max\bigl(V,\, e(2r' + 1)^3\bigr)} \cdot \delta^{1/2}
+    = \tilde{O}(\tilde{m}^{-3/2}\delta^{1/2}),
+  \end{equation}
+  reaching the physical 3D Debye-volume threshold $\frac{3}{2}\pi^2 v_{\mathrm{Cb}}(0) < 3.7416$ and collapsing $K_*$ to $14.60$ ($K_*^{\mathrm{root}} \in [14.5902, 14.5905]$; reduction ratio $377.38 / 14.60 = 18869 / 730 > 25.8479$).
+  \item \textbf{Saddle enclosures, asymptotics, and string-tension gain (Theorems~\ref{thm:saddle}--\ref{thm:consequences}):} For every $K > 14.60$, $\ln \varepsilon_{\mathrm{sharp}} \to -\infty$ and $\eta_T^{\mathrm{sharp}} \to 0$ as $\beta \to \infty$. Lowering $K_*$ from $377.38$ to $14.60$ increases $\sigma_{\mathrm{explicit}}(K_*, \beta)$ by more than $5\exp(904.9039\,\beta)$ for every $\beta > 0$ and reduces the Section-5 binding scale $\tau_{\mathrm{bind}}$ by more than $261\times$ at $K = 30$ versus $K = 378$ ($> 1514\times$ at fixed $K = 378$).
+\end{enumerate}
+
+\section{Bernoulli Expectations and Greedy Port-Code Animal Bounds}
+
+Let $S_{\mathrm{all}}$ be a finite index set and let $\delta \in [0, 1]$. For $f : \mathcal{P}(S_{\mathrm{all}}) \to \R$, define the product Bernoulli expectation
+\begin{equation}\label{eq:ber-avg}
+  \E_\delta[f]
+  := \sum_{D \subseteq S_{\mathrm{all}}} \delta^{|D|} (1 - \delta)^{|S_{\mathrm{all}}| - |D|} f(D).
+\end{equation}
+Induction on $S_{\mathrm{all}}$ shows that $\E_\delta[1] = 1$, $\E_\delta$ is monotone and finitely subadditive, and for every finite set $W$ (with $\delta \ge 0$),
+\begin{equation}\label{eq:ber-cyl}
+  \Prob_\delta(W \subseteq D)
+  := \E_\delta[\mathbf{1}_{W \subseteq D}]
+  = \begin{cases}
+      \delta^{|W|} & \text{if } W \subseteq S_{\mathrm{all}}, \\
+      0 & \text{otherwise}
+    \end{cases}
+  \;\le\; \delta^{|W|}.
+\end{equation}
+
+\begin{lemma}[Bounded-degree connected subgraph count]\label{lem:animals}
+Let $G = (V_G, E_G)$ be a locally finite simple graph of maximum vertex degree $\deg_G(x) \le D$ with $D \ge 1$. For any finite set $U \subseteq V_G$, any root $v \in V_G$, and any $n \ge 1$, the family $\mathcal{A}_n(v) = \{S \subseteq U : v \in S,\; |S| = n,\; S \text{ connected in } G\}$ satisfies
+\begin{equation}\label{eq:animal-bound}
+  |\mathcal{A}_n(v)| \le \binom{(n - 1) D}{n - 1} \le (e D)^{n - 1}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Since $\deg_G(x) \le D$, choose a port surjection $\mathrm{port} : V_G \times \mathrm{Fin}\,D \to V_G$ covering the neighbor set of each vertex. For $S \in \mathcal{A}_n(v)$, construct a greedy list $L_0 = [v]$, $L_{k+1} = L_k \mathbin{\Vert} [w_k]$ for $0 \le k < n - 1$: at step $k$, let $\mathrm{codes}(L_k) \subseteq \{0, \dots, |L_k|D - 1\}$ consist of all integers $c = j D + i$ ($0 \le j < |L_k|$, $0 \le i < D$) whose target $u(c) = \mathrm{port}(L_k[j], i)$ lies in $S \setminus L_k$ and is $G$-adjacent to $L_k[j]$. Because $S$ is connected and $|L_k| = k + 1 < n$, $\mathrm{codes}(L_k)$ is nonempty; set $c_k = \min \mathrm{codes}(L_k) < (k + 1)D \le (n - 1)D$ and $w_k = u(c_k)$. If $c_{k+1} < |L_k|D$, then $c_{k+1} \in \mathrm{codes}(L_k) \setminus \{c_k\}$, so $c_k < c_{k+1}$; otherwise $c_k < |L_k|D \le c_{k+1}$. Hence $0 \le c_0 < c_1 < \dots < c_{n-2} < (n - 1)D$ is strictly increasing. Its image $\mathrm{enc}(S) = \{c_0, \dots, c_{n-2}\}$ uniquely determines $(c_0, \dots, c_{n-2})$ by sorting, and therefore uniquely reconstructs $L_{n-1}$ and $S = \mathrm{toFinset}(L_{n-1})$. Injectivity of $S \mapsto \mathrm{enc}(S)$ into $(n-1)$-subsets of $\{0, \dots, (n-1)D - 1\}$ gives $|\mathcal{A}_n(v)| \le \binom{(n-1)D}{n-1} \le \frac{((n-1)D)^{n-1}}{(n-1)!} \le (eD)^{n-1}$ via $\frac{m^m}{m!} \le e^m$ at $m = n - 1$.
+\end{proof}
+
+\section{Root-Step Decoupling in the Animal Generating Function (\texorpdfstring{$m = 6 \to 3$}{m = 6 to 3})}
+
+Summing Lemma~\ref{lem:animals} over $n = |P| \ge 1$ for $0 \le x < (ed)^{-1}$ on a graph $G$ of maximum degree $d \ge 1$ gives $\sum_{P \subseteq U \text{ conn},\, v \in P} x^{|P|} \le x / (1 - edx)$. Summing over root neighborhoods $\{N_\rho\}_{\rho \in I}$ with $|N_\rho| \le V$ gives
+\begin{equation}\label{eq:conn-meets}
+  \sum_{P \in \mathcal{S}} x^{|P|} \le |I|\,\frac{Vx}{1 - edx},
+  \qquad
+  \mathcal{S} := \Bigl\{P \subseteq U : P \text{ connected in } G,\; P \cap \bigcup_{\rho \in I} N_\rho \neq \varnothing\Bigr\}.
+\end{equation}
+
+\begin{theorem}[Root-step decoupled Peierls bound]\label{thm:peierls-max}
+Let $G$ be a locally finite simple graph of maximum degree at most $d \ge 1$. Let $\delta \in [0, 1]$, $q \ge 0$, $V \ge 1$, $U$ be a finite vertex set, and $M(D)$ be a random vertex set on $D \subseteq S_{\mathrm{all}}$ satisfying $\E_\delta[\mathbf{1}_{W \subseteq M(D)}] \le q^{|W|}$ for every $W \subseteq U$. Suppose $\mathcal{P}(D)$ is a pairwise disjoint family of $G$-connected subsets of $M(D) \cap U$ for each $D \subseteq S_{\mathrm{all}}$, $|N_\rho| \le V$ for all $\rho \in I$, and
+\begin{equation}\label{eq:eps-max}
+  \varepsilon_{\max} := 2 \max(2V,\, ed)\, q \le 1.
+\end{equation}
+Then for every $u_0 > 0$,
+\begin{equation}\label{eq:peierls-max-bound}
+  \Prob_\delta\Biggl(\sum_{\substack{P \in \mathcal{P}(D) \\ P \cap \bigcup_{\rho \in I} N_\rho \neq \varnothing}} |P| \ge u_0\Biggr)
+  \le 2^{|I|} \, \varepsilon_{\max}^{u_0}.
+\end{equation}
+Furthermore, for all $V \ge 1$, $d \ge 1$, and $q > 0$, one has $\varepsilon_{\max} \le \frac{1}{2}(8eVdq) < 8eVdq$.
+\end{theorem}
+
+\begin{proof}
+When $q = 0$, any contributing $D$ with $\sum |P| \ge u_0 > 0$ contains a nonempty $P_0 \subseteq M(D)$, which has expectation at most $0^{|P_0|} = 0$. Assume $q > 0$ and set $x = 1/(2\max(2V, ed)) > 0$, so $q = \varepsilon_{\max} x$ with $\varepsilon_{\max} \in (0, 1]$. Then $edx \le 1/2 < 1$, $1 - edx \ge 1/2$, and $Vx \le 1/4$, whence $Vx / (1 - edx) \le 1/2$. Moreover, $1 - 1/2 \le e^{-1/2}$ implies $e^{1/2} \le 2$.
+
+Let $\mathcal{F} = \{F \subseteq \mathcal{S} : F \text{ pairwise disjoint},\; \sum_{P \in F} |P| \ge u_0\}$. For every contributing $D \subseteq S_{\mathrm{all}}$, the active family $F(D) = \{P \in \mathcal{P}(D) : P \cap \bigcup_{\rho \in I} N_\rho \neq \varnothing\}$ belongs to $\mathcal{F}$ and satisfies $\bigsqcup_{P \in F(D)} P \subseteq M(D)$ with $|\bigsqcup_{P \in F(D)} P| = \sum_{P \in F(D)} |P| \ge u_0$. Since $\varepsilon_{\max} \in (0, 1]$, we have $\varepsilon_{\max}^{\sum_{P \in F} |P|} \le \varepsilon_{\max}^{u_0}$ for all $F \in \mathcal{F}$, and therefore
+\begin{align*}
+  \Prob_\delta\Bigl(\sum_{P \in F(D)} |P| \ge u_0\Bigr)
+  &\le \sum_{F \in \mathcal{F}} \Prob_\delta\Bigl(\bigsqcup_{P \in F} P \subseteq M(D)\Bigr)
+   \le \sum_{F \in \mathcal{F}} q^{\sum_{P \in F} |P|} \\
+  &\le \varepsilon_{\max}^{u_0} \sum_{F \subseteq \mathcal{S}} \prod_{P \in F} x^{|P|}
+   = \varepsilon_{\max}^{u_0} \prod_{P \in \mathcal{S}} (1 + x^{|P|}) \\
+  &\le \varepsilon_{\max}^{u_0} \exp\Bigl(\sum_{P \in \mathcal{S}} x^{|P|}\Bigr)
+   \le \varepsilon_{\max}^{u_0} \bigl(e^{1/2}\bigr)^{|I|}
+   \le 2^{|I|}\, \varepsilon_{\max}^{u_0}.
+\end{align*}
+Finally, since $V \ge 1$, $d \ge 1$, and $e > 2$, both $4V \le 4Vd < 2eVd \le 4eVd$ and $2ed \le 2eVd \le 4eVd$ hold, giving $2\max(2V, ed)q \le 4eVdq = \frac{1}{2}(8eVdq)$.
+\end{proof}
+
+\section{Direct Fine-Plaquette Witness Projection (\texorpdfstring{$m = 3 \to 3/2$}{m = 3 to 3/2})}
+
+Let $G_{\mathrm{box}} = (P_0, P_1, P_2)$ be a 3D coarse cubical grid partitioning a fine box $\prod_{k=0}^2 [\mathrm{start}_k, \mathrm{stop}_k) \cap \Z^3$ into coarse intervals of positive integer lengths ($\ge 1$). Every fine 3-cube with lower corner $c \in \Z^3$ in the box lies in a unique coarse site $\mathrm{cellOf}(c) \in \Z^3$. Each fine plaquette $p = (x, \mu)$ (with $x \in \Z^3$ and $\mu \in \mathrm{Fin}\,3$) bounds at most two fine 3-cubes, $c_-(p) = x - e_\mu$ and $c_+(p) = x$. Define the coarse face set
+\begin{equation}\label{eq:faces-def}
+  \mathrm{faces}(u)
+  := \bigl\{p \in S_{\mathrm{all}} : (c_-(p) \in \mathrm{Cubes} \land \mathrm{cellOf}(c_-(p)) = u)
+     \lor (c_+(p) \in \mathrm{Cubes} \land \mathrm{cellOf}(c_+(p)) = u)\bigr\}.
+\end{equation}
+
+\begin{lemma}[Coarse-to-fine fiber multiplicity and overlap distance]\label{lem:coarse-geom}
+For every 3D coarse cubical grid $G_{\mathrm{box}}$ with positive cell side lengths:
+\begin{enumerate}
+  \item \emph{Fiber multiplicity $\mu_{\max} \le 2$:} $|\{u \in \Z^3 : p \in \mathrm{faces}(u)\}| \le 2$ for every fine plaquette $p$.
+  \item \emph{Overlap coarse distance $r_{\mathrm{ov}} = 1$:} if $p \in \mathrm{faces}(u_1) \cap \mathrm{faces}(u_2)$, then $\|u_1 - u_2\|_\infty \le 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(1), any $u$ with $p \in \mathrm{faces}(u)$ belongs to $\{\mathrm{cellOf}(c_-(p)), \mathrm{cellOf}(c_+(p))\}$, which has cardinality at most $2$. For~(2), the case $u_1 = u_2$ is trivial; otherwise $\{u_1, u_2\} = \{\mathrm{cellOf}(c_-), \mathrm{cellOf}(c_+)\}$ with both $c_-, c_+ \in \mathrm{Cubes}$. For $k \neq \mu$, $(c_-)_k = (c_+)_k$. For $k = \mu$, $(c_+)_\mu = (c_-)_\mu + 1$, and since every coarse interval in $P_\mu$ has integer length at least $1$, consecutive integers in $[\mathrm{start}_\mu, \mathrm{stop}_\mu)$ fall in the same or adjacent coarse intervals, giving $|(u_1)_\mu - (u_2)_\mu| \le 1$.
+\end{proof}
+
+Let $\mathrm{marks}(D) = \{u \in U_{\mathrm{sites}} : \mathrm{faces}(u) \cap D \neq \varnothing\}$ and let $\mathrm{parts}(\mathrm{marks}(D), r')$ be its partition into $r'$-connected components under coarse $\ell^\infty$-distance $\|u - v\|_\infty \le r'$. Define the induced $r'$-step fine-plaquette graph $\mathrm{plaqGraph}(r')$ on $S_{\mathrm{all}}$ by joining $p_1 \neq p_2$ whenever there exist $u_1, u_2 \in U_{\mathrm{sites}}$ with $p_1 \in \mathrm{faces}(u_1)$, $p_2 \in \mathrm{faces}(u_2)$, and $\|u_1 - u_2\|_\infty \le r'$.
+
+\begin{theorem}[Direct fine-plaquette witness Peierls bound]\label{thm:peierls-plaq}
+Let $G_{\mathrm{box}}$ be a 3D coarse cubical grid with positive cell side lengths, $U_{\mathrm{sites}} \subset \Z^3$ be finite with $|\mathrm{faces}(u)| \le F_{\max}$ ($F_{\max} \ge 1$) for all $u \in U_{\mathrm{sites}}$, and $r' \ge 1$. Let $\delta \in [0, 1]$, $V \ge 1$, and $|N_\rho| \le V$ for all $\rho \in I$. Assume $\varepsilon_{\mathrm{sharp}} \le 1$, where $\varepsilon_{\mathrm{sharp}}$ is defined in~\eqref{eq:eps-sharp}. Then for every $u_0 > 0$,
+\begin{equation}\label{eq:peierls-plaq-bound}
+  \Prob_\delta\Biggl(\sum_{\substack{P \in \mathrm{parts}(\mathrm{marks}(D), r') \\ P \cap \bigcup_{\rho \in I} N_\rho \neq \varnothing}} |P| \ge u_0\Biggr)
+  \le 2^{|I|} \, \varepsilon_{\mathrm{sharp}}^{u_0}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $\delta = 0$, only $D = \varnothing$ carries nonzero Bernoulli weight, where $\mathrm{marks}(\varnothing) = \varnothing$ and the sum is $0 < u_0$. Assume $\delta > 0$. For each $u \in \mathrm{marks}(D)$, fix a witness plaquette $\pi_D(u) \in \mathrm{faces}(u) \cap D$, and for each $P \in \mathrm{parts}(\mathrm{marks}(D), r')$ set $F_P := \{\pi_D(u) : u \in P\} \subseteq D$. We verify four properties:
+\begin{enumerate}
+  \item \emph{Size lower bound:} By Lemma~\ref{lem:coarse-geom}(1), every $p \in F_P$ has at most two preimages in $P$, so $|P| \le 2|F_P|$.
+  \item \emph{Pairwise disjointness across $r'$-components:} Suppose $p \in F_{P_1} \cap F_{P_2}$ for two components $P_1, P_2 \in \mathrm{parts}(\mathrm{marks}(D), r')$. Writing $p = \pi_D(u_1) = \pi_D(u_2)$ with $u_i \in P_i$ gives $p \in \mathrm{faces}(u_1) \cap \mathrm{faces}(u_2)$, so $\|u_1 - u_2\|_\infty \le 1 \le r'$ by Lemma~\ref{lem:coarse-geom}(2). Closure of $r'$-components forces $u_2 \in P_1$, hence $P_1 = P_2$. Since each $F_P$ is nonempty, $P \mapsto F_P$ is injective on $\mathrm{parts}(\mathrm{marks}(D), r')$.
+  \item \emph{Connectedness and degree:} Mapping any $r'$-walk in $P$ under $\pi_D$ and omitting stationary steps $\pi_D(b) = \pi_D(c)$ yields a walk in $\mathrm{plaqGraph}(r')$ inside $F_P$. Moreover, any $p_1 \in S_{\mathrm{all}}$ lies in $\mathrm{faces}(u_1)$ for at most $2$ sites $u_1 \in U_{\mathrm{sites}}$, each $u_1$ has $(2r' + 1)^3$ coarse sites within $\ell^\infty$-distance $r'$, and each $u_2 \in U_{\mathrm{sites}}$ contributes at most $F_{\max}$ plaquettes, giving vertex degree at most $d_{\mathrm{pl}} := 2 F_{\max}(2r' + 1)^3$ in $\mathrm{plaqGraph}(r')$.
+  \item \emph{Root lifting:} Setting $N_\rho^{\mathrm{pl}} = \bigcup_{u \in N_\rho \cap U_{\mathrm{sites}}} \mathrm{faces}(u)$ gives $|N_\rho^{\mathrm{pl}}| \le V_{\mathrm{pl}} := F_{\max} V$, and $P \cap N_\rho \neq \varnothing$ implies $F_P \cap N_\rho^{\mathrm{pl}} \neq \varnothing$.
+\end{enumerate}
+Consequently, $\sum_{P \in \mathcal{P}_{\mathrm{hit}}(D)} |P| \ge u_0$ implies $\sum_{F \in \mathcal{P}_{\mathrm{pl,hit}}(D)} |F| \ge u_0 / 2$. Because $F_P \subseteq D$ consists of fine plaquettes directly sampled under $\mathrm{Bernoulli}(\delta)^{\otimes S_{\mathrm{all}}}$,~\eqref{eq:ber-cyl} holds with exact rate $q = \delta$. Applying Theorem~\ref{thm:peierls-max} on $\mathrm{plaqGraph}(r')$ at threshold $u_0 / 2$ with $V_{\mathrm{pl}} = F_{\max}V$, $d_{\mathrm{pl}} = 2F_{\max}(2r'+1)^3$, and $q = \delta$ gives
+\[
+  \varepsilon_{\mathrm{pl}}
+  = 2\max\bigl(2F_{\max}V,\, 2eF_{\max}(2r'+1)^3\bigr)\delta
+  = \varepsilon_{\mathrm{sharp}}^2 \le 1,
+\]
+and thus $\Prob_\delta(\sum |P| \ge u_0) \le 2^{|I|}(\varepsilon_{\mathrm{sharp}}^2)^{u_0/2} = 2^{|I|}\varepsilon_{\mathrm{sharp}}^{u_0}$.
+\end{proof}
+
+\begin{remark}
+In the canonical coarse-fine choice $r_0 = 1$ ($\bar{r}_0 = 2r_0 - 1 = 1$) of~\cite{Tomar2026,TomarLean2026}, $F_{\max} = 3(\bar{r}_0 + 1)^3 = 24$ is an $O(1)$ constant independent of $\tilde{m}$, whereas $V = (2R' + 4L_c + 1)^3 = \tilde{O}(\tilde{m}^{-3})$ and $(2r' + 1)^3 = \tilde{O}(\tilde{m}^{-3})$. Theorem~\ref{thm:peierls-plaq} bounds the identical coarse tail event and preserves the $2^{|I|}$ prefactor of~\cite[Proposition~5.9 and Lemma~5.25]{Tomar2026}, acting as a drop-in replacement for \texttt{peierls\_parts}.
+\end{remark}
+
+\section{Certified Saddle-Point Thresholds and All-Coupling Consequences}
+
+Using the heat-kernel splitting of the 3D Watson integral $v_{\mathrm{Cb}}(0) = \frac{1}{2}\int_0^\infty e^{-3s} I_0(s)^3\,ds$ at $T = 16/3$ (\cite{TomarLean2026}, verified in pure rational arithmetic by \texttt{verify\_ymb18.py}), one obtains the certified enclosures
+\[
+  v_{\mathrm{Cb}}(0) \in [0.2527310098586,\, 0.2527310098631],
+  \qquad
+  \pi^2 v_{\mathrm{Cb}}(0) \in [2.4943550871,\, 2.4943550876].
+\]
+Hence
+\begin{equation}\label{eq:debye-thresholds}
+  6\pi^2 v_{\mathrm{Cb}}(0) < 14.9662, \qquad
+  3\pi^2 v_{\mathrm{Cb}}(0) < 7.4831, \qquad
+  \frac{3}{2}\pi^2 v_{\mathrm{Cb}}(0) < 3.7416.
+\end{equation}
+
+For $K > e/2$, let $a_*(K) > e/2$ be the unique solution of $a_* = K\ln(2a_*)$ and let $c_\delta^{\mathrm{sp}}(K) = a_*(\frac{1}{2}\ln(2a_*) - 1) + 1$~\cite[Lemma~2.6]{Tomar2026}. Parametrizing by $t = \ln(2a_*) > 1$ yields
+\begin{equation}\label{eq:saddle-param}
+  K(t) = \frac{e^t}{2t}, \qquad
+  F_{\mathrm{sp}}(t) = \frac{t(t - 2)}{4} + t e^{-t}, \qquad
+  G_{\mathrm{sp}}(t) = F_{\mathrm{sp}}(t) - \frac{t}{2 e^{2t}}
+  = \frac{c_\delta^{\mathrm{sp}}(K(t)) - (4a_*)^{-1}}{2 K(t)}.
+\end{equation}
+
+\begin{theorem}[Saddle monotonicity and certified root enclosures]\label{thm:saddle}
+On $(1, \infty)$, $K'(t) = e^t(t - 1)/(2t^2) > 0$, $F_{\mathrm{sp}}'(t) = (t - 1)(\frac{1}{2} - e^{-t}) > 0$, and $G_{\mathrm{sp}}'(t) = F_{\mathrm{sp}}'(t) + (2t - 1)/(2e^{2t}) > 0$. Consequently, $K : (1, \infty) \to (e/2, \infty)$ is a strictly increasing bijection with inverse $t_*(K)$, and $K \mapsto G_{\mathrm{sp}}(t_*(K))$ is strictly increasing on $(e/2, \infty)$. Degree-$18$ Taylor enclosures certify the unique threshold roots and margins in Table~\ref{tab:thresholds}, reducing $K_*$ by the exact ratio $377.38 / 14.60 = 18869 / 730 > 25.8479$.
+\end{theorem}
+
+\begin{table}[htbp]
+\centering
+\caption{Certified Peierls Debye multipliers, unique root brackets of $G_{\mathrm{sp}}(t_*(K)) = c_m$, and threshold margins.}\label{tab:thresholds}
+\vspace{0.4em}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Peierls Regime & $m$ & $c_m$ & Unique Root Bracket & $K_*$ & $G_{\mathrm{sp}}(t_*(K_*))$ & Margin \\
+\midrule
+Baseline~\cite{Tomar2026} & $6$ & $14.9662$ & $[377.36345,\, 377.36360]$ & $377.38$ & $\ge 14.9663$ & $\ge 1.0 \times 10^{-4}$ \\
+Theorem~\ref{thm:peierls-max} (max) & $3$ & $7.4831$ & $[53.7562,\, 53.7565]$ & $53.76$ & $\ge 7.4833$ & $\ge 2.0 \times 10^{-4}$ \\
+Theorem~\ref{thm:peierls-plaq} (witness) & $3/2$ & $3.7416$ & $[14.5902,\, 14.5905]$ & $14.60$ & $\ge 3.7432$ & $\ge 1.6 \times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Sharpened Section-5 asymptotic regime for $K > 14.60$]\label{thm:asymptotic}
+Let $F_{\max} > 0$, $b_1 > 0$, $b_2 \in \R$, and $K > 14.60$, and set $\varepsilon_K := \frac{1}{2}(G_{\mathrm{sp}}(t_*(K)) - 3.7416) > 0$. Suppose that eventually as $\tau \to \infty$, $0 < \tilde{m}(\tau) \le 1$, $\ln(1/\tilde{m}(\tau)) \le \ln 2 + 2.49436\,\tau$, $0 < s_1(\tau) \le b_1(\ln(1/\tilde{m}(\tau)) + 1)/\tilde{m}(\tau)$, and $0 \le s_2(\tau) \le b_2(\ln(1/\tilde{m}(\tau)) + 1)/\tilde{m}(\tau)$, and that eventually as $\beta \to \infty$, $\delta(K, \beta) \le \exp(-(2K\beta)(G_{\mathrm{sp}}(t_*(K)) - \varepsilon_K))$. Define
+\[
+  \varepsilon_{\mathrm{sharp}}(\beta)
+  := \sqrt{4 F_{\max}\max\bigl(s_1(K\beta)^3,\, e s_2(K\beta)^3\bigr)}\,\sqrt{\delta(K, \beta)}.
+\]
+Then:
+\begin{enumerate}
+  \item For every $M \in \R$, eventually in $\beta$ (whenever $\delta(K, \beta) > 0$), $\ln \varepsilon_{\mathrm{sharp}}(\beta) \le -M$.
+  \item For every $C_{\mathrm{num}} > 0$ and $\eta > 0$, eventually in $\beta$ (whenever $\delta(K, \beta) > 0$), $\varepsilon_{\mathrm{sharp}}(\beta) \le 1/2$ and $\eta_T^{\mathrm{sharp}}(\beta) := C_{\mathrm{num}} / |\ln \varepsilon_{\mathrm{sharp}}(\beta)| \le \eta$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $s_1^3 \le b_1^3 L^3$ and $e s_2^3 \le e b_2^3 L^3$ with $L = (\ln(1/\tilde{m}) + 1)/\tilde{m}$, taking logarithms gives
+\[
+  \ln \varepsilon_{\mathrm{sharp}}
+  \le \frac{1}{2}\ln\bigl(4 F_{\max}\max(b_1^3, e b_2^3)\bigr)
+      + \frac{3}{2}\ln\frac{1}{\tilde{m}}
+      + \frac{3}{2}\ln\Bigl(\ln\frac{1}{\tilde{m}} + 1\Bigr)
+      + \frac{1}{2}\ln \delta.
+\]
+By Theorem~\ref{thm:saddle}, $K > 14.60$ implies $G_{\mathrm{sp}}(t_*(K)) \ge 3.7432$, so $\varepsilon_K \ge 8 \times 10^{-4} > 0$. At $\tau = K\beta \ge 1$, $\frac{3}{2}\ln(1/\tilde{m}(\tau)) + \frac{1}{2}\ln \delta(K, \beta) \le \frac{3}{2}\ln 2 + (3.74154 - 3.7416 - \varepsilon_K)\tau \le \frac{3}{2}\ln 2 - \varepsilon_K \tau$, while $\frac{3}{2}\ln(\ln(1/\tilde{m}(\tau)) + 1) \le \frac{3}{2}\ln 5 + \frac{3}{2}\ln \tau \le \frac{3}{2}\ln 5 + \frac{1}{2}\varepsilon_K \tau$ eventually because $\ln \tau = o(\tau)$. Thus $\ln \varepsilon_{\mathrm{sharp}}(\beta) \le c_1 - \frac{1}{2}\varepsilon_K K\beta \le -M$ for large $\beta$, from which~(2) follows at $M = \max(\ln 2, C_{\mathrm{num}}/\eta)$. More generally, taking $M = \max\bigl(\ln 2,\, C_{\mathrm{num}}/\eta,\, 3 C_{\mathfrak{B}}\ln(2^{30}\cdot 26 e)\bigr)$ simultaneously satisfies all three conditions of equation~(5.10) in~\cite{Tomar2026} ($\varepsilon_{\mathrm{sharp}} \le 1/2$, $2^{29}\cdot 26 e\,\varepsilon_{\mathrm{sharp}}^{1/(3 C_{\mathfrak{B}})} \le 1/2$, and $\eta_T^{\mathrm{sharp}} \le \eta$) for every $K > 14.60$.
+\end{proof}
+
+\begin{theorem}[All-coupling consequences, string-tension gain, and binding-scale collapse]\label{thm:consequences}
+Replacing \texttt{peierls\_parts} by Theorem~\ref{thm:peierls-plaq} and Theorem~\ref{thm:asymptotic} lowers the threshold of~\eqref{eq:sigma-explicit} from $K_* = 377.38$ to $K_* = 14.60$, with the following consequences:
+\begin{enumerate}
+  \item \emph{All-coupling area law:} Validity of~\eqref{eq:sigma-explicit} for all $K > 14.60$ implies validity for all $K > 377.38$ and, instantiating at $K = 15 > 14.60$ and $\tilde{\beta} = \max(\beta, \beta_0(15))$, implies the unconditional area law at every $\beta > 0$.
+  \item \emph{Weak-coupling string-tension ratio:} For every $\beta > 0$,
+  \begin{equation}\label{eq:sigma-gain}
+    \frac{\sigma_{\mathrm{explicit}}(14.60, \beta)}{\sigma_{\mathrm{explicit}}(377.38, \beta)}
+    = \sqrt{\frac{18869}{730}}\, \exp\Bigl(\frac{1131129901}{1250000}\,\beta\Bigr)
+    > 5 \exp(904.9039\,\beta).
+  \end{equation}
+  \item \emph{Intermediate-coupling binding-scale collapse:} The Section-5 Peierls excess rate $\gamma_T(K) = G_{\mathrm{sp}}(t_*(K)) - c_m$ governing $\tau_{\mathrm{bind}}(K) \propto \gamma_T(K)^{-1}$ and $\beta_{\mathrm{bind}}(K) = \tau_{\mathrm{bind}}(K)/K$ satisfies
+  \begin{align}
+    G_{\mathrm{sp}}(t_*(30)) - 3.7416 &> 261 \bigl(G_{\mathrm{sp}}(t_*(378)) - 14.9662\bigr) > 0, \label{eq:bind-tau} \\
+    30\bigl(G_{\mathrm{sp}}(t_*(30)) - 3.7416\bigr) &> 20.7 \cdot 378\bigl(G_{\mathrm{sp}}(t_*(378)) - 14.9662\bigr), \label{eq:bind-beta} \\
+    G_{\mathrm{sp}}(t_*(378)) - 3.7416 &> 1514 \bigl(G_{\mathrm{sp}}(t_*(378)) - 14.9662\bigr). \label{eq:bind-378}
+  \end{align}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) holds by monotonicity in the threshold $K_{\mathrm{thresh}}$ together with strict positivity of $\sigma_{\mathrm{explicit}}(15, \max(\beta, \beta_0))$ for $\beta > 0$. For~(2), canceling the prefactor and $\beta^{-1/2}$ in~\eqref{eq:sigma-explicit} yields $\sqrt{377.38 / 14.60}\,\exp(2.49436 \times 362.78\,\beta)$; since $377.38 / 14.60 = 18869 / 730 > 25 = 5^2$ and $2.49436 \times 362.78 = 904.9039208 > 904.9039$,~\eqref{eq:sigma-gain} follows for all $\beta > 0$. For~(3), degree-$18$ Taylor enclosures give $t_*(30) \ge 5.863007$, whence $G_{\mathrm{sp}}(t_*(30)) \ge 5.678852$, and $t_*(378) \in [8.803150, 8.803152]$, whence $G_{\mathrm{sp}}(t_*(378)) \in [14.973610, 14.973618]$, from which~\eqref{eq:bind-tau}--\eqref{eq:bind-378} follow by rational arithmetic.
+\end{proof}
+
+\section{Formal Verification in Lean 4.35.0 and Exact Rational Audit}
+
+All results in Sections~2--5 are formalized from first principles in \texttt{YMB18.lean} using Lean~4.35.0 and Mathlib~\texttt{v4.35.0} with \texttt{-DwarningAsError=true}, relying only on the standard Lean kernel axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Table~\ref{tab:correspondence} records the exact correspondence between the mathematical statements, Lean declarations, and the standalone exact rational Python standard-library verifier \texttt{verify\_ymb18.py} (which also verifies the strong-coupling tree-polymer contraction $\alpha_9(e^{0.0424}/I_0(0.0424) - 1) < 99/100$ at $\alpha_9 = 9^9/8^8$~\cite{Klarner1967,KoteckyPreiss1986,PhysicsCommonsB18} and rejects seven deterministic negative tamper controls).
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between mathematical theorems, Lean~4.35.0 declarations in \texttt{YMB18.lean}, and rational checks in \texttt{verify\_ymb18.py}.}\label{tab:correspondence}
+\vspace{0.4em}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}>{\raggedright\arraybackslash}p{0.22\textwidth}@{}}
+\toprule
+Mathematical Statement & Lean 4.35.0 Declaration & Rational Certificate \\
+\midrule
+Bernoulli cylinder bound~\eqref{eq:ber-cyl} & \texttt{YMB18.berAvg\_subset\_le} & Suite~2 ($256$ states) \\
+Lemma~\ref{lem:animals} (port-code animals) & \texttt{YMB18.animal\_count\_le} & Suite~4 ($\alpha_9$ check) \\
+Theorem~\ref{thm:peierls-max} ($m = 6 \to 3$) & \texttt{YMB18.peierls\_parts\_max} & Suite~3 \& Control~1 \\
+Lemma~\ref{lem:coarse-geom}(1) ($\mu_{\max} \le 2$) & \texttt{YMB18.CoarseBox3D.}\newline\texttt{card\_sites\_of\_common\_plaq\_le\_two} & Suite~2 \& Control~3 \\
+Lemma~\ref{lem:coarse-geom}(2) ($r_{\mathrm{ov}} = 1$) & \texttt{YMB18.CoarseBox3D.}\newline\texttt{distInf\_le\_one\_of\_common\_plaq} & Suite~2 \& Control~2 \\
+Theorem~\ref{thm:peierls-plaq} ($m = 3 \to 3/2$) & \texttt{YMB18.peierls\_parts\_plaquette} & Suite~2 \& Controls~2--3 \\
+Debye thresholds~\eqref{eq:debye-thresholds} & \texttt{YMB18.debye\_thresholds\_certified} & Suite~1 \& Control~7 \\
+Theorem~\ref{thm:saddle} ($K_* = 53.76, 14.60$) & \texttt{YMB18.root\_m3\_mem}, \texttt{YMB18.root\_m3\_2\_mem}, \texttt{YMB18.Gsp\_ge\_at\_14\_60} & Suite~3 \& Controls~4--6 \\
+Theorem~\ref{thm:asymptotic} ($\ln\varepsilon_{\mathrm{sharp}} \to -\infty$) & \texttt{YMB18.eventually\_log\_epsSharp\_le}, \texttt{YMB18.eventually\_regime\_sharp} & Suite~3 ($K_* = 14.60$) \\
+Theorem~\ref{thm:consequences} (area law, gain, $\tau_{\mathrm{bind}}$) & \texttt{YMB18.areaLaw\_of\_explicit\_14\_60}, \texttt{YMB18.sigma\_explicit\_gain\_ratio}, \texttt{YMB18.binding\_margin\_collapse} & Suite~4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Polyakov1975}
+A.~M. Polyakov, Compact gauge fields and the infrared catastrophe, \emph{Phys. Lett. B} \textbf{59} (1975), 82--84.
+
+\bibitem{Polyakov1977}
+A.~M. Polyakov, Quark confinement and topology of gauge theories, \emph{Nucl. Phys. B} \textbf{120} (1977), 429--458.
+
+\bibitem{GopfertMack1982}
+M.~G\"opfert and G.~Mack, Proof of confinement of static quarks in 3-dimensional $U(1)$ lattice gauge theory for all values of the coupling constant, \emph{Commun. Math. Phys.} \textbf{82} (1982), 545--606.
+
+\bibitem{Tomar2026}
+T.~S. Tomar, Area law for three-dimensional $U(1)$ lattice gauge theory with the Wilson action at every coupling, \texttt{arXiv:2611.38488v1} (2026); Zenodo records \texttt{23749879} and \texttt{24628711}.
+
+\bibitem{TomarLean2026}
+T.~S. Tomar, \texttt{u1-wilson-area-law-lean}, Lean~4 formalization of~\cite{Tomar2026}, commit \texttt{9f8ec8a3779a} (2026).
+
+\bibitem{PhysicsCommonsB18}
+OpenRSI Physics Commons, Problem \texttt{PC-141} Roadmap Node \texttt{YM-B18}, Issue \texttt{\#4338} and Issue \texttt{\#7343} (2026).
+
+\bibitem{Ginibre1970}
+J.~Ginibre, General formulation of Griffiths' inequalities, \emph{Commun. Math. Phys.} \textbf{16} (1970), 310--328.
+
+\bibitem{FrohlichPark1978}
+J.~Fr\"ohlich and Y.~M. Park, Correlation inequalities and the thermodynamic limit for classical and quantum continuous systems, \emph{Commun. Math. Phys.} \textbf{59} (1978), 235--266.
+
+\bibitem{Watson1939}
+G.~N. Watson, Three triple integrals, \emph{Quart. J. Math. Oxford} \textbf{10} (1939), 266--276.
+
+\bibitem{GlasserZucker1977}
+M.~L. Glasser and I.~J. Zucker, Extended Watson integrals for the cubic lattices, \emph{Proc. Natl. Acad. Sci. USA} \textbf{74} (1977), 1800--1801.
+
+\bibitem{Klarner1967}
+D.~A. Klarner, Cell growth problems, \emph{Canad. J. Math.} \textbf{19} (1967), 851--863.
+
+\bibitem{KoteckyPreiss1986}
+R.~Koteck\'y and D.~Preiss, Cluster expansion for abstract polymer models, \emph{Commun. Math. Phys.} \textbf{103} (1986), 491--498.
+
+\end{thebibliography}
+
+\end{document}

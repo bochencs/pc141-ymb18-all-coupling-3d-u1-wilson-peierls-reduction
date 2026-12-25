@@ -1,0 +1,23 @@
+========================================================================
+YM-B18 EXACT RATIONAL CERTIFICATE VERIFICATION (PURE PYTHON STDLIB)
+========================================================================
+[PASS 1/5] 3D Lattice Coulomb & Debye Exponent Certificate:
+  v_Cb(0) in [0.2527310098586, 0.2527310098631]
+  pi^2 * v_Cb(0) in [2.4943550871, 2.4943550876]
+  Thresholds certified: 6*Debye < 14.9662, 3*Debye < 7.4831, (3/2)*Debye < 3.7416
+[PASS 2/5] 3D Coarse-to-Fine Witness Projection & Bernoulli Peierls Audit:
+  Fiber multiplicity mu_max = 2, overlap coarse distance r_ov = 1
+  Exact 256-state Bernoulli tail P(sum |P| >= 2) = 2343765619687712495625052499650001/39062500000000000000000000000000000000 <= Theorem 2 bound 2268/3125
+[PASS 3/5] Exact Saddle-Point Root Enclosures & Positive Margins:
+  m = 6   (baseline) : K_root in [377.36345, 377.36360], G_sp(t_*(377.38)) >= 14.9663
+  m = 3   (Theorem 1): K_root in [53.7562, 53.7565],     G_sp(t_*(53.76))  >= 7.4833
+  m = 3/2 (Theorem 2): K_root in [14.5902, 14.5905],     G_sp(t_*(14.60))  >= 3.7432
+  Exact threshold reduction ratio: 377.38 / 14.60 = 18869 / 730 > 25.8479x
+[PASS 4/5] All-Coupling String-Tension & Binding-Scale Certificates:
+  Weak-coupling gain (K=14.60 vs 377.38): sigma_new / sigma_old > 5 * exp(904.9039 * beta)
+  Intermediate binding scale: tau_bind reduced > 261x (K=30 vs 378), beta_bind reduced > 20.7x (K=30) and > 1514x (fixed K=378)
+  Strong-coupling polymer activity at beta = 0.0424: alpha_9 * S(0.0424) < 99/100 (exact rational margin > 1/100)
+[PASS 5/5] Negative Tamper Controls: 7/7 deterministic corruptions rejected.
+========================================================================
+ALL YM-B18 EXACT RATIONAL CERTIFICATES VERIFIED SUCCESSFULLY.
+========================================================================
